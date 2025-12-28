@@ -1,0 +1,138 @@
+<html><head>
+  <meta charset="utf-8">
+  <title>2048</title>
+
+  <link href="css/main.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="images/favicon.ico">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+</head>
+<body>
+  <div class="container">
+    <div class="heading">
+      <h1 class="title">2048</h1>
+      <div class="scores-container">
+        <div class="score-container">0</div>
+        <div class="best-container">132848</div>
+      </div>
+    </div>
+    <p class="game-intro">Numaralari Birleştir ve Oyunu <strong>Kazan</strong><br>
+      </p><div style="background:#88CCFF;padding:4px;">
+        <div style="margin:0px auto;text-align:center;">
+          <font color="white">Hile Menüsu</font>&nbsp;&nbsp;  
+          <button onclick="run(true, true, false);"><font color="red">&nbsp;&nbsp;&nbsp;Aç&nbsp;&nbsp;&nbsp;</font></button>
+          <button onclick="run(true, true, true);">Hızlan</button>
+          <button onclick="run(false, true, false);">İpucu</button>
+          <button onclick="run(false, false, false);" id="stop">Kapat</button>
+        </div>
+      </div>
+    <p></p>
+
+    <div class="game-container">
+      <div class="game-message">
+        <p>Game over!</p>
+        <div class="lower">
+	        <a class="keep-playing-button">Keep going</a>
+          <a class="retry-button">Try again</a>
+        </div>
+      </div>
+
+      <div class="grid-container">
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+      </div>
+
+      <div class="tile-container"><div class="tile tile-4 tile-position-2-3 tile-new"><div class="tile-inner">4</div></div><div class="tile tile-2 tile-position-4-1 tile-new"><div class="tile-inner">2</div></div></div>
+    </div>
+
+    <p class="game-explanation">
+      <strong class="important">How to play:</strong> Use your <strong>arrow keys</strong> to move the tiles. When two tiles with the same number touch, they <strong>merge into one!</strong>
+    </p>
+    <hr>
+    
+    
+    
+    <p>
+    Created by Egemen "HACKED 2048"
+    </p>
+  </div>
+
+  <script src="js/animframe_polyfill.js"></script>
+  <script src="js/keyboard_input_manager.js"></script>
+  <script src="js/html_actuator.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/tile.js"></script>
+  <script src="js/local_score_manager.js"></script>
+  <script src="js/game_manager.js"></script>
+  <script src="js/application.js"></script>
+  <script src="js/ai.js"></script>
+  <script>
+    var ai = new AI();
+    var continuous = false;
+    var time_out = null;
+    var interval = 500;
+    var after_win = false;
+    function ai_run() {
+      time_out = null;
+      if (!global_game || global_game.over || (global_game.won && !after_win)) return;
+      
+      for (var i = 0; i < 4; ++i) {
+        for (var j = 0; j < 4; ++j) {
+          var t = global_game.grid.cells[i][j];
+          if (t) {
+            ai.SetTile(i, j, t.value);
+          } else {
+            ai.SetTile(i, j, 0);
+          }
+        }
+      }
+      var dir = [3, 2, 1, 0]
+      ai.StartSearch();
+      global_game.move(dir[ai.best_operation]);
+      if (continuous) {
+        if (time_out == null) {
+          time_out = window.setTimeout("ai_run()", interval);
+        }
+      }
+    }
+    function run(is_continuous, need_run, is_crazy) {
+      continuous = is_continuous;
+      document.getElementById("stop").disabled = !continuous;
+      interval = is_crazy ? 0 : 500;
+      if (need_run) {
+        if (global_game && global_game.won) {
+          after_win = true;
+        }
+        ai_run();
+      }
+    }
+  </script>
+
+
+</body></html>
